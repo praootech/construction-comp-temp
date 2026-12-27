@@ -48,6 +48,8 @@ export class Landing {
   protected readonly daylight = signal(false);
   protected readonly times: { id: TimeOfDay; name: string }[] = [{ id: 'day', name: 'Day' }, { id: 'sunset', name: 'Sunset' }, { id: 'night', name: 'Night' }];
   protected readonly time = signal<TimeOfDay>('sunset');
+  /** Far enough down the page for a way back up to be useful. */
+  protected readonly scrolled = signal(false);
   protected readonly selected = signal<PieceInfo | null>(null);
   protected readonly hovered = signal<{ name: string; level: string; x: number; y: number } | null>(null);
   protected readonly dimensions = signal<{ x: number; y: number }[] | null>(null);
@@ -70,7 +72,18 @@ export class Landing {
   private opener: HTMLElement | null = null;
 
   constructor() {
-    afterNextRender(() => void this.start());
+    afterNextRender(() => {
+      this.watchScroll();
+      void this.start();
+    });
+  }
+
+  private watchScroll() {
+    // Listens directly, so scrolling only refreshes the page when the answer changes.
+    const check = () => this.scrolled.set(window.scrollY > window.innerHeight * 0.6);
+    window.addEventListener('scroll', check, { passive: true });
+    this.destroyRef.onDestroy(() => window.removeEventListener('scroll', check));
+    check();
   }
 
   private async start() {

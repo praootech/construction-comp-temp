@@ -2,7 +2,6 @@
 export const SITE = {
   name: 'Nilai',
   suffix: 'Constructions',
-  meaning: 'Nilai is Tamil for a door frame, and for standing firm.',
   phone: { label: '+91 00000 00000', href: 'tel:+910000000000' },
   email: { label: 'hello@nilaiconstructions.com', href: 'mailto:hello@nilaiconstructions.com' },
 

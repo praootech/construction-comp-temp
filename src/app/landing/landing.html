@@ -140,9 +140,12 @@
         <a class="button" [href]="site.phone.href">Call {{ site.phone.label }}</a>
         <a class="link" [href]="site.email.href">{{ site.email.label }}</a>
       </div>
-      <footer>{{ site.meaning }}</footer>
     </section>
   </main>
+
+  <a class="to-top" [class.shown]="scrolled()" href="#top" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16.5v-13M4 9.5l6-6 6 6" /></svg>
+  </a>
 </div>
 
 @if (detail(); as piece) {
