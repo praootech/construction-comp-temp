@@ -1,0 +1,210 @@
+:host {
+  /* Ember Light. Orange is for fills and marks; words stay dark so they are easy to read. */
+  --page: #faf6ef;
+  --ink: #1f1b15;
+  --soft: #7a7266;
+  --line: #ef9f27;
+  --on-line: #2b1a05;
+  --tint: #fdecd1;
+  --divider: #ece6da;
+  --focus: var(--ink);
+  --edge: clamp(1.25rem, 4.2vw, 4.5rem);
+  display: block;
+  color: var(--ink);
+  transition: color 0.4s;
+}
+:host(.dusk) {
+  --page: #1f1b15;
+  --ink: #faf6ef;
+  --soft: #e8e1d3;
+  --tint: #3a2a14;
+  --divider: #3b352b;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100lvh;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.scene.ready { opacity: 1; }
+
+/* Settles the corners of the sky so the words on it stay easy to read. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background:
+    linear-gradient(#120d0cb0, transparent 22%),
+    radial-gradient(90% 95% at 0% 100%, #120d0ccc, #120d0c70 45%, transparent 75%),
+    linear-gradient(transparent 72%, #120d0ca0);
+}
+:host(.dusk) .scrim { opacity: 1; }
+:host(.inspecting) .scrim { opacity: 0; }
+
+/* The page floats over the model; only its controls catch the pointer. */
+.page { position: relative; pointer-events: none; transition: opacity 0.35s, visibility 0.35s; }
+.page :is(a, button, input, select) { pointer-events: auto; }
+:host(.inspecting) .page { opacity: 0; visibility: hidden; }
+
+header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem var(--edge);
+}
+.brand { display: flex; align-items: center; gap: 0.7rem; font-size: 1.35rem; font-weight: 700; font-stretch: 118%; line-height: 1; }
+.brand svg { width: 1.6rem; fill: var(--line); }
+.brand small { font-size: 1em; font-weight: 400; }
+nav { display: flex; gap: 0.4rem 1.9rem; }
+nav a { padding: 0.6rem 0; font-weight: 500; }
+
+h1, h2 { font-stretch: 112%; font-weight: 700; letter-spacing: -0.028em; text-wrap: balance; }
+h1 { font-size: clamp(2.7rem, 6.3vw, 6.6rem); line-height: 0.94; }
+h2 { font-size: clamp(2.1rem, 4.2vw, 4.2rem); line-height: 0.98; }
+.words p, .panel p { margin-top: 1.4rem; max-width: 34ch; color: var(--soft); font-size: clamp(1.06rem, 1.3vw, 1.3rem); line-height: 1.45; text-wrap: pretty; }
+
+.hero { height: 135svh; }
+.chapter { height: 175svh; }
+.hold { position: sticky; top: 0; height: 100svh; padding: 6rem var(--edge) 3.4rem; display: flex; align-items: center; }
+.hero .hold { align-items: flex-end; }
+.words { width: min(42vw, 40rem); }
+.hero .words { width: min(46vw, 46rem); }
+.chapter:not(.pieces) .words { width: min(34vw, 34rem); }
+
+.button {
+  display: inline-block;
+  margin-top: 2rem;
+  padding: 0.95rem 1.5rem 0.85rem;
+  background: var(--line);
+  color: var(--on-line);
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background 0.2s, color 0.2s;
+}
+.button:hover { background: var(--ink); color: var(--page); }
+.link { padding: 0.5rem 0; font-weight: 600; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.link:hover, nav a:hover { text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 4px; text-underline-offset: 0.3em; }
+
+.pull p, p.pull { color: var(--ink); }
+.pull { position: absolute; right: var(--edge); bottom: 1.4rem; width: min(24rem, 32vw); color: var(--soft); font-size: 0.98rem; line-height: 1.4; }
+.pull .link { color: var(--ink); font-size: 1.1rem; }
+
+/* Fills with orange as the building comes apart. */
+input[type='range'] { appearance: none; display: block; width: 100%; height: 2.75rem; background: none; cursor: grab; }
+input[type='range']::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(90deg, var(--line) var(--at), #e8e1d3 var(--at)); }
+input[type='range']::-moz-range-track { height: 6px; background: linear-gradient(90deg, var(--line) var(--at), #e8e1d3 var(--at)); }
+input[type='range']::-webkit-slider-thumb { appearance: none; width: 14px; height: 30px; margin-top: -12px; background: var(--line); }
+input[type='range']::-moz-range-thumb { width: 14px; height: 30px; border: 0; border-radius: 0; background: var(--line); }
+
+.index { columns: 3; column-gap: 1.6rem; margin-top: 1.5rem; }
+.index > div { break-inside: avoid; margin-bottom: 0.8rem; }
+h3 { font-weight: 700; font-size: 0.95rem; }
+.index button { padding: 0.12rem 0.3rem; margin-left: -0.3rem; color: var(--ink); font-size: 0.95rem; line-height: 1.32; text-align: left; }
+.index button:hover:not(:disabled) { background: var(--line); color: var(--on-line); }
+.chooser { display: none; }
+.pieces h2 { font-size: clamp(2rem, 3.4vw, 3.4rem); }
+
+.floors .hold { align-items: flex-end; }
+.card {
+  position: absolute;
+  right: var(--edge);
+  top: 50%;
+  translate: 0 -50%;
+  width: min(25rem, 31vw);
+  padding: 1.7rem 1.8rem 1.8rem;
+  background: #1f1b15cc;
+  backdrop-filter: blur(14px);
+  color: #faf6ef;
+  pointer-events: auto;
+}
+.pickers { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 1.1rem; }
+.pickers strong { font-size: 6.4rem; font-weight: 600; font-stretch: 112%; line-height: 0.8; padding-top: 0.12em; letter-spacing: -0.04em; }
+.arrows { display: grid; gap: 0.4rem; }
+.arrows .square { width: 2.75rem; height: 2.75rem; background: none; }
+.arrows .square:disabled { opacity: 0.3; }
+.rail { display: grid; }
+.rail button { min-width: 2.2rem; padding: 0.16rem 0.5rem 0.06rem; border-left: 3px solid #7a7266; color: #e8e1d3; font-size: 0.95rem; text-align: left; }
+.rail button:hover { background: #ffffff1f; }
+.rail button[aria-pressed='true'] { border-color: var(--line); background: var(--line); color: var(--on-line); font-weight: 700; }
+.card h3 { margin-top: 1.3rem; font-size: 1.75rem; font-stretch: 108%; line-height: 1.1; }
+.card p { margin-top: 0.3rem; color: #e8e1d3; line-height: 1.35; }
+.card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; margin-top: 1.1rem; }
+.card dl div { display: block; padding: 0.6rem 0; border-color: #ffffff2e; }
+.card dt { color: #cfc6b6; font-size: 0.92rem; }
+.card .button { width: 100%; margin-top: 1.1rem; text-align: center; }
+.card .button:hover { background: #faf6ef; color: #1f1b15; }
+.leader { position: fixed; height: 2px; background: linear-gradient(90deg, #ffd9a0, var(--line)); }
+
+.contact { position: relative; display: flex; align-items: center; min-height: 100svh; padding: 6rem var(--edge); }
+.contact .link { display: table; margin-top: 1.1rem; }
+footer { position: absolute; left: var(--edge); right: var(--edge); bottom: 2rem; color: var(--soft); }
+
+.panel { position: fixed; z-index: 3; left: var(--edge); top: 50%; width: min(33vw, 28rem); translate: 0 -50%; outline: 0; animation: arrive 0.5s 0.5s both; }
+.panel h2 { font-size: clamp(2rem, 3.6vw, 3.6rem); }
+dl { margin-top: 1.8rem; line-height: 1.4; }
+dl div { display: grid; grid-template-columns: 5.2rem 1fr; padding: 0.55rem 0; border-top: 1px solid var(--divider); }
+dt { color: var(--soft); }
+dd { font-weight: 600; }
+.steps { display: flex; gap: 0.5rem; margin-top: 1.6rem; }
+.steps .button { margin: 0; }
+.square { display: grid; place-items: center; width: 3.1rem; border: 2px solid var(--line); background: var(--tint); }
+.square:hover { background: var(--line); color: var(--on-line); }
+.square svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; }
+
+.dimension, .tag { position: fixed; z-index: 2; left: 0; top: 0; pointer-events: none; white-space: nowrap; }
+.dimension b { display: block; translate: -50% -50%; padding: 0.22rem 0.5rem 0.12rem; background: #ef9f27; color: #2b1a05; font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
+.tag { margin: 1.1rem 0 0 1.1rem; padding: 0.5rem 0.75rem 0.4rem; background: #ef9f27; color: #2b1a05; font-weight: 600; line-height: 1.15; }
+.tag small { display: block; font-size: 0.85rem; font-weight: 400; }
+
+@keyframes arrive { from { opacity: 0; } }
+
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  /* Shorter at the top, so it does not dull the sun. */
+  .scrim {
+    background:
+      linear-gradient(#120d0c99, #120d0c4d 5%, transparent 9%),
+      radial-gradient(90% 95% at 0% 100%, #120d0ccc, #120d0c70 45%, transparent 75%),
+      linear-gradient(transparent 72%, #120d0ca0);
+  }
+  header { padding-block: 0.9rem; }
+  .brand small, nav a:not(:last-child) { display: none; }
+  .hold, .hero .hold { flex-direction: column; align-items: stretch; justify-content: flex-end; padding-bottom: 1.6rem; }
+  .words, .hero .words, .chapter:not(.pieces) .words { width: 100%; }
+  h1 { font-size: clamp(2.3rem, 10.4vw, 4.6rem); }
+  h2, .pieces h2, .panel h2 { font-size: clamp(1.9rem, 8vw, 3.4rem); }
+  .words p, .panel p { margin-top: 0.8rem; max-width: 44ch; font-size: 1.05rem; line-height: 1.38; }
+  .button { margin-top: 1.1rem; }
+  .pull { position: static; width: 100%; margin-top: 0.7rem; font-size: 0.92rem; }
+  .index { display: none; }
+  .chooser { display: grid; gap: 0.3rem; margin-top: 1rem; font-weight: 600; }
+  .chooser select { height: 3rem; padding: 0 0.8rem; border: 2px solid var(--line); background: #fff; font-weight: 500; }
+  .card { position: static; translate: none; width: 100%; margin-top: 0.8rem; padding: 1rem 1.1rem 1.1rem; }
+  .floors .words p { display: none; }
+  .leader { display: none; }
+  .pickers strong { font-size: 3.6rem; }
+  .arrows { grid-auto-flow: column; }
+  .rail { grid-auto-flow: column; }
+  .rail button { min-width: 1.8rem; min-height: 2.75rem; padding: 0.2rem 0 0; border: 0; border-top: 3px solid #7a7266; text-align: center; }
+  .card h3 { margin-top: 0.7rem; font-size: 1.35rem; }
+  .card p { margin-top: 0.1rem; font-size: 1rem; }
+  .card dl { margin-top: 0.5rem; }
+  .card dl div { padding: 0.3rem 0; }
+  .card .button { margin-top: 0.5rem; }
+  .contact { align-items: flex-end; padding-bottom: 5.4rem; }
+  .panel { top: auto; bottom: 1.4rem; width: auto; right: var(--edge); translate: none; }
+  dl { margin-top: 0.7rem; }
+  dl div { padding: 0.22rem 0; }
+  .steps { margin-top: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host, .scene, .page, .panel { transition: none; animation: none; }
+}

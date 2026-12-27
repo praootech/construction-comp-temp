@@ -1,0 +1,172 @@
+<canvas #canvas class="scene" [class.ready]="state() === 'ready'" role="img"
+  aria-label="3D model of a four-storey apartment building with parking below, charcoal balconies, cut-steel screens and teak-finish cladding"></canvas>
+
+<div class="scrim" aria-hidden="true"></div>
+
+<div class="page" [attr.inert]="selected() ? '' : null">
+  <header>
+    <a class="brand" href="#top" [attr.aria-label]="site.name + ' ' + site.suffix">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 3h24v5h-3v18h-5V8h-8v18H5V8H2z" /></svg>
+      <span>{{ site.name }} <small>{{ site.suffix }}</small></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#floors">Floors</a>
+      <a href="#pieces">The pieces</a>
+      <a href="#ground">How we build</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section #chapter id="top" class="hero">
+      <div class="hold">
+        <div class="words">
+          <h1>{{ site.hero.title }}</h1>
+          <p>{{ site.hero.text }}</p>
+          <a class="button" href="#contact">Talk to us about your plot</a>
+        </div>
+        @if (state() === 'ready') {
+          <div class="pull">
+            <button type="button" class="link" (click)="toggleApart()">{{ apart() > 0.5 ? 'Put it back together' : 'Take it apart' }}</button>
+            <input type="range" min="0" max="100" [value]="apart() * 100" (input)="slide($event)" aria-label="How far apart the building is"
+              [style.--at]="apart() * 100 + '%'" />
+            <p>Drag the building to turn it. Select any piece to look closer.</p>
+          </div>
+        } @else {
+          <p class="pull" role="status">
+            {{ state() === 'loading' ? 'Setting out the building…' : 'The 3D model needs WebGL, which this browser has turned off. Everything else on the page still works.' }}
+          </p>
+        }
+      </div>
+    </section>
+
+    <section #chapter id="floors" class="chapter floors">
+      <div class="hold">
+        <div class="words">
+          <h2>{{ site.floors.title }}</h2>
+          <p>{{ floorOpen() ? 'Drag to look around. Select anything inside to see it up close.' : site.floors.text }}</p>
+        </div>
+        @if (anchor(); as at) {
+          <i class="leader" aria-hidden="true" [style.top.px]="at.y" [style.left.px]="at.x" [style.width.px]="card.offsetLeft - at.x"></i>
+        }
+        <div #card class="card">
+          <div class="pickers">
+            <strong>{{ floor().mark }}</strong>
+            <div class="arrows">
+              <button type="button" class="square" (click)="pickFloor(level() + 1)" [disabled]="level() === floors.length - 1 || state() !== 'ready'" aria-label="One floor up">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 12.5 6-6 6 6" /></svg>
+              </button>
+              <button type="button" class="square" (click)="pickFloor(level() - 1)" [disabled]="level() === 0 || state() !== 'ready'" aria-label="One floor down">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7.5 6 6 6-6" /></svg>
+              </button>
+            </div>
+            <div class="rail" role="group" aria-label="Floors">
+              @for (f of floors; track f.level) {
+                <button type="button" (click)="pickFloor(f.level)" [attr.aria-pressed]="f.level === level()" [attr.aria-label]="f.name">{{ f.mark }}</button>
+              }
+            </div>
+          </div>
+          <div aria-live="polite">
+            <h3>{{ floor().name }}</h3>
+            <p>{{ floor().view }}</p>
+            <dl>
+              @for (fact of floor().facts; track fact[0]) {
+                <div><dt>{{ fact[0] }}</dt><dd>{{ fact[1] }}</dd></div>
+              }
+            </dl>
+          </div>
+          <button type="button" class="button" (click)="toggleFloor()" [disabled]="state() !== 'ready'">
+            {{ floorOpen() ? 'Close the building' : level() === 4 ? 'View the terrace' : 'Open this floor' }}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section #chapter id="pieces" class="chapter pieces">
+      <div class="hold">
+        <div class="words">
+          <h2>{{ site.apart.title }}</h2>
+          <p>{{ site.apart.text }}</p>
+          <div class="index">
+            @for (group of groups; track group.name) {
+              <div>
+                <h3>{{ group.name }}</h3>
+                <ul>
+                  @for (part of group.parts; track part.id) {
+                    <li><button type="button" (click)="open(part.id)" [disabled]="state() !== 'ready'">{{ part.name }}</button></li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+          <label class="chooser">
+            <span>Choose a piece</span>
+            <select (change)="choose($event)" [disabled]="state() !== 'ready'">
+              <option value="">Browse the list</option>
+              @for (group of groups; track group.name) {
+                <optgroup [label]="group.name">
+                  @for (part of group.parts; track part.id) {
+                    <option [value]="part.id">{{ part.name }}</option>
+                  }
+                </optgroup>
+              }
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    @for (step of site.steps; track step.id) {
+      <section #chapter [id]="step.id" class="chapter">
+        <div class="hold">
+          <div class="words">
+            <h2>{{ step.title }}</h2>
+            <p>{{ step.text }}</p>
+          </div>
+        </div>
+      </section>
+    }
+
+    <section #chapter id="contact" class="contact">
+      <div class="words">
+        <h2>{{ site.contact.title }}</h2>
+        <p>{{ site.contact.text }}</p>
+        <a class="button" [href]="site.phone.href">Call {{ site.phone.label }}</a>
+        <a class="link" [href]="site.email.href">{{ site.email.label }}</a>
+      </div>
+      <footer>{{ site.meaning }}</footer>
+    </section>
+  </main>
+</div>
+
+@if (detail(); as piece) {
+  <aside #panel class="panel" tabindex="-1" role="dialog" aria-labelledby="piece-name">
+    <div aria-live="polite">
+      <h2 id="piece-name">{{ piece.name }}</h2>
+      <p>{{ piece.role }}</p>
+      <dl>
+        <div><dt>Made of</dt><dd>{{ piece.made }}</dd></div>
+        <div><dt>Size</dt><dd>{{ piece.size[0] }} wide, {{ piece.size[1] }} high, {{ piece.size[2] }} deep</dd></div>
+        <div><dt>Where</dt><dd>{{ piece.where }}</dd></div>
+      </dl>
+    </div>
+    <div class="steps">
+      <button type="button" class="square" (click)="step(-1)" aria-label="Previous piece">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg>
+      </button>
+      <button type="button" class="square" (click)="step(1)" aria-label="Next piece">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" /></svg>
+      </button>
+      <button type="button" class="button" (click)="close()">Back to the building</button>
+    </div>
+  </aside>
+  @if (dimensions(); as at) {
+    @for (point of at; track $index) {
+      <span class="dimension" aria-hidden="true" [style.translate]="point.x + 'px ' + point.y + 'px'"><b>{{ piece.size[$index] }}</b></span>
+    }
+  }
+}
+
+@if (hovered(); as h) {
+  <div class="tag" aria-hidden="true" [style.translate]="h.x + 'px ' + h.y + 'px'">{{ h.name }}<small>{{ h.level }}</small></div>
+}

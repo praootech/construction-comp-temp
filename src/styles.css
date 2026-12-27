@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/standard.css';
+
+@theme {
+  --font-sans: 'Anek Latin Variable', system-ui, sans-serif;
+}
+
+html {
+  background: #faf6ef;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
+}
+/* While one piece is being inspected the page underneath stays where it was. */
+html.locked { overflow: hidden; }
+
+button, select, input { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus, #1f1b15); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
