@@ -22,6 +22,16 @@ function fbm(size: number, cellsX: number, cellsY: number, octaves: number, seed
     const cy = cellsY << o;
     const rnd = seeded(seed + o * 101);
     const grid = Float32Array.from({ length: cx * cy }, rnd);
+    // Every row crosses the same columns, so work those out once.
+    const left = new Uint16Array(size), right = new Uint16Array(size), blend = new Float64Array(size);
+    for (let x = 0; x < size; x++) {
+      const gx = (x / size) * cx;
+      const x0 = Math.floor(gx);
+      const tx = gx - x0;
+      left[x] = x0 % cx;
+      right[x] = (x0 + 1) % cx;
+      blend[x] = tx * tx * (3 - 2 * tx);
+    }
     for (let y = 0; y < size; y++) {
       const gy = (y / size) * cy;
       const y0 = Math.floor(gy);
@@ -30,12 +40,9 @@ function fbm(size: number, cellsX: number, cellsY: number, octaves: number, seed
       const r0 = (y0 % cy) * cx;
       const r1 = ((y0 + 1) % cy) * cx;
       for (let x = 0; x < size; x++) {
-        const gx = (x / size) * cx;
-        const x0 = Math.floor(gx);
-        const tx = gx - x0;
-        const sx = tx * tx * (3 - 2 * tx);
-        const a = x0 % cx;
-        const b = (x0 + 1) % cx;
+        const sx = blend[x];
+        const a = left[x];
+        const b = right[x];
         const top = grid[r0 + a] + (grid[r0 + b] - grid[r0 + a]) * sx;
         const bottom = grid[r1 + a] + (grid[r1 + b] - grid[r1 + a]) * sx;
         out[y * size + x] += (top + (bottom - top) * sy) * amp;

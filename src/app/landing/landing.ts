@@ -13,6 +13,18 @@ export function formatSize(metres: number): string {
   return metres < 1 ? `${Math.max(1, Math.round(metres * 1000))} mm` : `${metres.toFixed(2).replace(/\.?0+$/, '')} m`;
 }
 
+/** The loader lives in index.html. Each finished step adds a storey to it. */
+function loaderStep(step: number) {
+  document.getElementById('loader')?.setAttribute('data-step', String(step));
+}
+
+function liftLoader() {
+  const loader = document.getElementById('loader');
+  if (!loader) return;
+  loader.classList.add('done');
+  setTimeout(() => loader.remove(), 550);
+}
+
 @Component({
   selector: 'app-landing',
   templateUrl: './landing.html',
@@ -70,9 +82,10 @@ export class Landing {
     });
     try {
       // three.js is only fetched here, so the words are readable before the model arrives.
+      loaderStep(1);
       const { Stage } = await import('../three/stage');
       if (destroyed) return;
-      this.stage = new Stage(
+      const stage = await Stage.create(
         this.canvas().nativeElement,
         this.chapters().map((c) => c.nativeElement),
         {
@@ -93,11 +106,21 @@ export class Landing {
           lost: () => this.state.set('failed'),
         },
         matchMedia('(prefers-reduced-motion: reduce)').matches,
+        // Its four steps follow the download, which was the first.
+        (step) => loaderStep(step + 1),
       );
+      if (destroyed) {
+        stage.dispose();
+        return;
+      }
+      this.stage = stage;
       this.state.set('ready');
+      stage.begin();
     } catch (error) {
       console.error('The 3D model could not start.', error);
       this.state.set('failed');
+    } finally {
+      liftLoader();
     }
   }
 

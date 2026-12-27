@@ -83,13 +83,10 @@ export class Stage {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(FOV, 1, 1, 400);
-  private readonly mats: MaterialSet;
-  private readonly building: Building;
   private readonly sun = new THREE.DirectionalLight();
   private readonly sky = new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 0.5);
   private readonly lamps: THREE.PointLight[] = [];
   private readonly floor: THREE.Mesh<THREE.PlaneGeometry, THREE.ShadowMaterial>;
-  private readonly city = new Surroundings();
   private readonly band = new THREE.Group();
   private level = 2;
   private open = false;
@@ -131,11 +128,36 @@ export class Stage {
   private lastMove = 0;
   private pendingHover: { x: number; y: number } | null = null;
 
-  constructor(
+  /**
+   * Prepares everything, in steps with a pause between them so the loader can move, and resolves once
+   * a complete frame has been drawn. Nothing is left to compile or upload when the page is revealed.
+   */
+  static async create(canvas: HTMLCanvasElement, sections: HTMLElement[], events: StageEvents, calm: boolean, step: (done: number) => void): Promise<Stage> {
+    const pause = (done: number) => {
+      step(done);
+      return new Promise<void>((next) => setTimeout(next, 32));
+    };
+    await pause(1);
+    const mats = createMaterials();
+    await pause(2);
+    const building = createBuilding(mats);
+    await pause(3);
+    const stage = new Stage(canvas, sections, events, calm, mats, building, new Surroundings());
+    // Lets the graphics driver compile in the background where it can.
+    await stage.renderer.compileAsync(stage.scene, stage.camera);
+    stage.render();
+    await pause(4);
+    return stage;
+  }
+
+  private constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly sections: HTMLElement[],
     private readonly events: StageEvents,
     private readonly calm: boolean,
+    private readonly mats: MaterialSet,
+    private readonly building: Building,
+    private readonly city: Surroundings,
   ) {
     const small = Math.min(window.innerWidth, window.innerHeight) < 700;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -167,8 +189,6 @@ export class Stage {
       this.scene.add(lamp);
     }
 
-    this.mats = createMaterials();
-    this.building = createBuilding(this.mats);
     this.scene.add(this.building.root);
 
     this.floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ color: 0x2b1a05, opacity: 0.2 }));
@@ -190,12 +210,18 @@ export class Stage {
     sections.forEach((s) => this.resize.observe(s));
     this.measure();
 
-    if (calm) this.anim.intro = 5;
-    else gsap.to(this.anim, { intro: 5, duration: 4.6, ease: 'power1.inOut', onUpdate: () => this.touch() });
-    gsap.ticker.add(this.tick);
+    // The first frame shows the finished building, so that every piece of it is ready.
+    this.anim.intro = 5;
   }
 
   // ------------------------------------------------------------ Public API
+
+  /** Starts drawing. The building goes up piece by piece, unless the visitor prefers less motion. */
+  begin() {
+    if (!this.calm) gsap.fromTo(this.anim, { intro: 1 }, { intro: 5, duration: 3.4, ease: 'power1.inOut', onUpdate: () => this.touch() });
+    this.touch();
+    gsap.ticker.add(this.tick);
+  }
 
   /** 0 = standing, 1 = fully taken apart. Only has an effect while the hero is on screen. */
   setApart(value: number, animate = false) {

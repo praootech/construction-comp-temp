@@ -8,8 +8,40 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- The loader is written here, not in Angular, so it shows before any code has arrived. -->
+  <style>
+    html:has(#loader) { overflow: hidden; }
+    #loader { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; background: #faf6ef; color: #1f1b15; font-family: 'Anek Latin Variable', system-ui, sans-serif; transition: opacity 0.5s; }
+    #loader.done { opacity: 0; pointer-events: none; }
+    #loader .storeys { display: flex; flex-direction: column-reverse; width: 132px; height: 170px; }
+    #loader i { position: relative; box-sizing: border-box; height: 30px; margin-top: 3px; background: linear-gradient(90deg, transparent 18%, #faf6ef 18% 32%, transparent 32% 43%, #faf6ef 43% 57%, transparent 57% 68%, #faf6ef 68% 82%, transparent 82%) center / 100% 12px no-repeat #1f1b15; opacity: 0; transform: translateY(-26px); transition: opacity 0.25s, transform 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+    /* Parking floor on columns, then three homes, then the roof. */
+    #loader i:first-child { background: linear-gradient(90deg, #1f1b15 0 7px, transparent 7px 42px, #1f1b15 42px 49px, transparent 49px 83px, #1f1b15 83px 90px, transparent 90px 125px, #1f1b15 125px); }
+    #loader i:last-child { height: 8px; margin-inline: -7px; background: #ef9f27; }
+    #loader[data-step='1'] i:nth-child(-n + 1), #loader[data-step='2'] i:nth-child(-n + 2), #loader[data-step='3'] i:nth-child(-n + 3),
+    #loader[data-step='4'] i:nth-child(-n + 4), #loader[data-step='5'] i { opacity: 1; transform: none; }
+    /* The ground line keeps moving on its own, even while the browser is busy. */
+    #loader .ground { width: 200px; height: 4px; overflow: hidden; background: #ece6da; }
+    #loader .ground::after { content: ''; display: block; width: 40%; height: 100%; background: #ef9f27; animation: sweep 1.3s ease-in-out infinite alternate; will-change: transform; }
+    #loader p { margin: 1.4rem 0 0; font-size: 1.1rem; font-weight: 600; }
+    @keyframes sweep { from { transform: translateX(0); } to { transform: translateX(150%); } }
+    @media (prefers-reduced-motion: reduce) {
+      #loader, #loader i { transition: none; }
+      #loader .ground::after { width: 100%; animation: none; }
+    }
+  </style>
+  <noscript><style>#loader { display: none; }</style></noscript>
 </head>
 <body>
   <app-root></app-root>
+  <div id="loader" role="status" data-step="0">
+    <div class="storeys" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ground" aria-hidden="true"></div>
+    <p>Setting out the building…</p>
+  </div>
+  <script>
+    // Whatever goes wrong, nobody is kept waiting longer than this for the words on the page.
+    setTimeout(function () { var l = document.getElementById('loader'); if (l) l.remove(); }, 20000);
+  </script>
 </body>
 </html>
