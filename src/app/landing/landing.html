@@ -27,6 +27,12 @@
         </div>
         @if (state() === 'ready') {
           <div class="pull">
+            <!-- Taken apart, the building stands in a plain studio where the hour does not show. -->
+            <div class="times" role="group" aria-label="Time of day">
+              @for (t of times; track t.id) {
+                <button type="button" (click)="pickTime(t.id)" [attr.aria-pressed]="t.id === time()" [disabled]="apart() > 0.5">{{ t.name }}</button>
+              }
+            </div>
             <button type="button" class="link" (click)="toggleApart()">{{ apart() > 0.5 ? 'Put it back together' : 'Take it apart' }}</button>
             <input type="range" min="0" max="100" [value]="apart() * 100" (input)="slide($event)" aria-label="How far apart the building is"
               [style.--at]="apart() * 100 + '%'" />

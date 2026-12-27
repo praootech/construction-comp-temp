@@ -33,6 +33,9 @@ const POSES: Pose[] = [
   { az: -14, el: 3, dist: 72, y: 6.8, sx: 0.19, apart: 0, build: 4, dusk: 0, city: 0, fov: 15 },
   { az: -24, el: 2.4, dist: 92, y: 6.6, sx: 0.19, apart: 0, build: 5, dusk: 1, city: 1, fov: 25 },
 ];
+/** Hours the visitor can choose for the street, on the scale from full daylight to deep night. */
+const HOURS = { day: -1, sunset: 0, night: 1 };
+export type TimeOfDay = keyof typeof HOURS;
 /** Chapters that need special handling. */
 const FLOORS = 1;
 const APART = 2;
@@ -51,8 +54,8 @@ export interface StageEvents {
   select(info: PieceInfo | null): void;
   /** Screen positions for the three dimension labels, or null to hide them. */
   dimensions(at: { x: number; y: number }[] | null): void;
-  /** Current stop in the scroll story, and whether the scene is dark enough for light text. */
-  chapter(index: number, dusk: boolean): void;
+  /** Current stop in the scroll story, whether the scene is dark enough for light text, and whether it is the street in daylight. */
+  chapter(index: number, dusk: boolean, daylight: boolean): void;
   /** The floor being previewed and whether it is lifted open. */
   floor(level: number, open: boolean): void;
   /** Where the previewed floor meets the edge of the building on screen, or null when it should not be pointed at. */
@@ -110,7 +113,7 @@ export class Stage {
   private frame = 16;
 
   /** Values animated by GSAP. */
-  private readonly anim = { intro: 1, apart: 0, focus: 0, open: 0, floorY: LEVEL[2], up0: 0, up1: 0, up2: 0, up3: 0, up4: 0 };
+  private readonly anim = { intro: 1, apart: 0, hour: 0, focus: 0, open: 0, floorY: LEVEL[2], up0: 0, up1: 0, up2: 0, up3: 0, up4: 0 };
   private readonly spin = { az: 0, el: 0, vaz: 0, vel: 0, zoom: 1 };
   private readonly pose: Pose = { ...POSES[0] };
 
@@ -199,6 +202,14 @@ export class Stage {
     gsap.killTweensOf(this.anim, 'apart');
     if (animate && !this.calm) gsap.to(this.anim, { apart: value, duration: 1.6, ease: 'power3.inOut', onUpdate: () => this.touch() });
     else this.anim.apart = value;
+    this.touch();
+  }
+
+  /** Changes the hour on the street. Day to night passes through sunset on the way. */
+  setTime(time: TimeOfDay) {
+    const hour = HOURS[time];
+    const duration = this.calm ? 0 : 1.3 * Math.abs(hour - this.anim.hour);
+    gsap.to(this.anim, { hour, duration, ease: 'sine.inOut', overwrite: 'auto', onUpdate: () => this.touch() });
     this.touch();
   }
 
@@ -611,6 +622,11 @@ export class Stage {
     const p = this.pose;
     for (const key of Object.keys(p) as (keyof Pose)[]) p[key] = a[key] + (b[key] - a[key]) * t;
 
+    // The chosen hour belongs to the opening street. The last chapter is always the evening the lights come on.
+    const hour = this.progress < 3 ? this.anim.hour : 0;
+    const duskAt = (k: number) => (k > FLOORS ? POSES[k].dusk : THREE.MathUtils.lerp(POSES[k].dusk, hour > 0 ? 1 : 0, Math.abs(hour)));
+    p.dusk = THREE.MathUtils.lerp(duskAt(i), duskAt(i + 1), t);
+
     // Taken apart by hand: stand further back, and leave room for the slider below.
     const manual = this.anim.apart * clamp01(1 - this.progress * 1.6);
     if (manual > p.apart) {
@@ -635,17 +651,18 @@ export class Stage {
     p.dusk *= 1 - o * 0.6;
 
     if (!this.selected || !this.lastLayout) this.layout();
-    this.light(p.dusk, p.city);
+    this.light(p.dusk, p.city, hour);
     this.aim(p);
-    this.city.update(this.camera, p.city, clamp01((p.dusk - 0.5) * 2));
+    this.city.update(this.camera, p.city, clamp01((p.dusk - 0.5) * 2), hour);
     this.pointAtFloor();
     this.renderer.render(this.scene, this.camera);
 
-    const dark = p.city > 0.5 || p.dusk > 0.5;
-    const key = `${Math.round(this.progress)}${dark}`;
+    const daylight = p.city > 0.5 && hour < -0.5;
+    const dark = !daylight && (p.city > 0.5 || p.dusk > 0.5);
+    const key = `${Math.round(this.progress)}${dark}${daylight}`;
     if (key !== this.chapterKey) {
       this.chapterKey = key;
-      this.events.chapter(Math.round(this.progress), dark);
+      this.events.chapter(Math.round(this.progress), dark, daylight);
     }
   }
 
@@ -714,10 +731,10 @@ export class Stage {
     this.sun.position.set(Math.sin(bearing) * 46, 40, Math.cos(bearing) * 46).add(this.sun.target.position);
   }
 
-  private light(dusk: number, city: number) {
+  private light(dusk: number, city: number, hour: number) {
     (this.scene.background as THREE.Color).copy(DAY).lerp(DUSK, dusk);
     this.scene.environmentIntensity = 0.62 - dusk * 0.47;
-    this.sun.color.copy(SUN_DAY).lerp(SUN_SET, city).lerp(SUN_DUSK, clamp01(dusk * 2 - 1));
+    this.sun.color.copy(SUN_DAY).lerp(SUN_SET, city * clamp01(1 + hour)).lerp(SUN_DUSK, clamp01(dusk * 2 - 1));
     this.sun.intensity = 2.7 - dusk * 2.15;
     this.sky.intensity = 0.5 - dusk * 0.32;
     this.floor.visible = city < 0.98 && !this.alone;

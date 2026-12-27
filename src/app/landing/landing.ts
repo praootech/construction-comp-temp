@@ -4,7 +4,7 @@ import {
 import { SITE } from '../content/site';
 import { PARTS, PART_BY_ID, PART_GROUPS, type PartId } from '../content/parts';
 import { FLOORS } from '../content/floors';
-import type { PieceInfo, Stage } from '../three/stage';
+import type { PieceInfo, Stage, TimeOfDay } from '../three/stage';
 
 const ORDER = PARTS.map((p) => p.id);
 
@@ -18,7 +18,7 @@ export function formatSize(metres: number): string {
   templateUrl: './landing.html',
   styleUrl: './landing.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.dusk]': 'dusk()', '[class.inspecting]': '!!selected()', '(document:keydown)': 'onKey($event)' },
+  host: { '[class.dusk]': 'dusk()', '[class.daylight]': 'daylight()', '[class.inspecting]': '!!selected()', '(document:keydown)': 'onKey($event)' },
 })
 export class Landing {
   protected readonly site = SITE;
@@ -33,6 +33,9 @@ export class Landing {
   protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
   protected readonly apart = signal(0);
   protected readonly dusk = signal(false);
+  protected readonly daylight = signal(false);
+  protected readonly times: { id: TimeOfDay; name: string }[] = [{ id: 'day', name: 'Day' }, { id: 'sunset', name: 'Sunset' }, { id: 'night', name: 'Night' }];
+  protected readonly time = signal<TimeOfDay>('sunset');
   protected readonly selected = signal<PieceInfo | null>(null);
   protected readonly hovered = signal<{ name: string; level: string; x: number; y: number } | null>(null);
   protected readonly dimensions = signal<{ x: number; y: number }[] | null>(null);
@@ -76,7 +79,10 @@ export class Landing {
           hover: (info, x, y) => this.hovered.set(info && { name: PART_BY_ID[info.part].name, level: info.level, x, y }),
           select: (info) => this.onSelect(info),
           dimensions: (at) => this.dimensions.set(at),
-          chapter: (_index, dusk) => this.dusk.set(dusk),
+          chapter: (_index, dusk, daylight) => {
+            this.dusk.set(dusk);
+            this.daylight.set(daylight);
+          },
           floor: (level, open) => {
             this.level.set(level);
             this.floorOpen.set(open);
@@ -118,6 +124,11 @@ export class Landing {
     const value = this.apart() > 0.5 ? 0 : 1;
     this.apart.set(value);
     this.stage?.setApart(value, true);
+  }
+
+  protected pickTime(time: TimeOfDay) {
+    this.time.set(time);
+    this.stage?.setTime(time);
   }
 
   protected pickFloor(level: number) {

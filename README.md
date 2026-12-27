@@ -17,7 +17,7 @@ npm run build
 | `src/app/three/building.ts` | The building itself, in metres |
 | `src/app/three/materials.ts`, `textures.ts` | Colours and surfaces, all generated, no image files |
 | `src/app/content/floors.ts` | Name, view and facts for each floor in the floor picker |
-| `src/app/three/surroundings.ts` | Sunset sky, streets and city skyline |
+| `src/app/three/surroundings.ts` | Day, sunset and night skies, streets and city skyline |
 | `src/app/three/stage.ts` | Camera positions per chapter (`POSES`), lighting, interaction |
 | `src/app/landing/` | Page layout and styles |
 

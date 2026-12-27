@@ -8,6 +8,7 @@
   --tint: #fdecd1;
   --divider: #ece6da;
   --focus: var(--ink);
+  --track: #e8e1d3;
   --edge: clamp(1.25rem, 4.2vw, 4.5rem);
   display: block;
   color: var(--ink);
@@ -44,6 +45,15 @@
     linear-gradient(transparent 72%, #120d0ca0);
 }
 :host(.dusk) .scrim { opacity: 1; }
+/* By day the words are dark, so the corners lift to a pale haze instead. */
+:host(.daylight) { --soft: #463f35; --track: #8d8474; }
+:host(.daylight) .scrim {
+  opacity: 1;
+  background:
+    linear-gradient(#faf6ef80, transparent 20%),
+    radial-gradient(90% 95% at 0% 100%, #faf6eff0, #faf6efb0 45%, transparent 75%),
+    radial-gradient(60% 50% at 100% 100%, #faf6efe0, #faf6ef99 45%, transparent 80%);
+}
 :host(.inspecting) .scrim { opacity: 0; }
 
 /* The page floats over the model; only its controls catch the pointer. */
@@ -98,10 +108,16 @@ h2 { font-size: clamp(2.1rem, 4.2vw, 4.2rem); line-height: 0.98; }
 .pull { position: absolute; right: var(--edge); bottom: 1.4rem; width: min(24rem, 32vw); color: var(--soft); font-size: 0.98rem; line-height: 1.4; }
 .pull .link { color: var(--ink); font-size: 1.1rem; }
 
+.times { display: flex; margin-bottom: 0.9rem; border: 2px solid var(--line); background: color-mix(in srgb, var(--page) 70%, transparent); color: var(--ink); }
+.times button { flex: 1; min-height: 2.75rem; padding: 0.2rem 0.5rem 0; font-weight: 600; }
+.times button:hover:not(:disabled) { background: var(--tint); }
+.times button[aria-pressed='true'], .times button[aria-pressed='true']:hover { background: var(--line); color: var(--on-line); }
+.times button:disabled { opacity: 0.45; cursor: default; }
+
 /* Fills with orange as the building comes apart. */
 input[type='range'] { appearance: none; display: block; width: 100%; height: 2.75rem; background: none; cursor: grab; }
-input[type='range']::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(90deg, var(--line) var(--at), #e8e1d3 var(--at)); }
-input[type='range']::-moz-range-track { height: 6px; background: linear-gradient(90deg, var(--line) var(--at), #e8e1d3 var(--at)); }
+input[type='range']::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(90deg, var(--line) var(--at), var(--track) var(--at)); }
+input[type='range']::-moz-range-track { height: 6px; background: linear-gradient(90deg, var(--line) var(--at), var(--track) var(--at)); }
 input[type='range']::-webkit-slider-thumb { appearance: none; width: 14px; height: 30px; margin-top: -12px; background: var(--line); }
 input[type='range']::-moz-range-thumb { width: 14px; height: 30px; border: 0; border-radius: 0; background: var(--line); }
 
@@ -175,6 +191,7 @@ dd { font-weight: 600; }
       radial-gradient(90% 95% at 0% 100%, #120d0ccc, #120d0c70 45%, transparent 75%),
       linear-gradient(transparent 72%, #120d0ca0);
   }
+  :host(.daylight) .scrim { background: linear-gradient(#faf6ef80, transparent 9%), linear-gradient(transparent 38%, #faf6efc7 52%, #faf6efeb); }
   header { padding-block: 0.9rem; }
   .brand small, nav a:not(:last-child) { display: none; }
   .hold, .hero .hold { flex-direction: column; align-items: stretch; justify-content: flex-end; padding-bottom: 1.6rem; }
@@ -184,6 +201,10 @@ dd { font-weight: 600; }
   .words p, .panel p { margin-top: 0.8rem; max-width: 44ch; font-size: 1.05rem; line-height: 1.38; }
   .button { margin-top: 1.1rem; }
   .pull { position: static; width: 100%; margin-top: 0.7rem; font-size: 0.92rem; }
+  /* Button and slider share a row, so the words stay clear of the building. */
+  div.pull { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 1rem; }
+  .times, .pull p { grid-column: 1 / -1; }
+  .times { margin-bottom: 0.2rem; }
   .index { display: none; }
   .chooser { display: grid; gap: 0.3rem; margin-top: 1rem; font-weight: 600; }
   .chooser select { height: 3rem; padding: 0 0.8rem; border: 2px solid var(--line); background: #fff; font-weight: 500; }
